@@ -1,0 +1,27 @@
+# Spring Boot / Maven
+**/target/
+
+# React / Vite
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Environment files
+**/.env
+**/.env.*
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# Credentials
+*.pem
+*.key
+
+# OS files
+.DS_Store
+Thumbs.db
