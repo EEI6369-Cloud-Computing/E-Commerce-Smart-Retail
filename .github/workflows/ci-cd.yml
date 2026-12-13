@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  APP_DIR: E-Commerce-Smart-Retail-Integrated/E-Commerce-Smart-Retail
+  APP_DIR: .
 
 jobs:
   check:
