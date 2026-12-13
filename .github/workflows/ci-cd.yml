@@ -70,7 +70,6 @@ jobs:
           -Dsonar.qualitygate.wait=true
 
       - name: OWASP dependency check
-        continue-on-error: true
         if: github.actor != 'dependabot[bot]'
         working-directory: ${{ env.APP_DIR }}/${{ matrix.service }}
         env:
