@@ -124,7 +124,7 @@ jobs:
 
       - name: Download current task definition
         run: |
-          aws ecs describe-task-definition --task-definition ${{ matrix.service }} \
+          aws ecs describe-task-definition --task-definition "${{ matrix.service }}-task" \
             --query taskDefinition > taskdef.json
 
       - id: render
@@ -138,6 +138,6 @@ jobs:
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           task-definition: ${{ steps.render.outputs.task-definition }}
-          service: ${{ matrix.service }}
-          cluster: luxeretail-cluster
+          service: ${{ matrix.service == 'discovery-server' && 'discovery-server-task-service-fr2tjivf' || matrix.service }}
+          cluster: luxe-retail-cluster
           wait-for-service-stability: true
