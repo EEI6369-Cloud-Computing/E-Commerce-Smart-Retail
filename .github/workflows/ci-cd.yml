@@ -124,7 +124,7 @@ jobs:
 
       - name: Download current task definition
         run: |
-          aws ecs describe-task-definition --task-definition ${{ matrix.service }} \
+          aws ecs describe-task-definition --task-definition "${{ matrix.service }}-task" \
             --query taskDefinition > taskdef.json
 
       - id: render
