@@ -5,6 +5,9 @@ spring:
   application:
     name: api-gateway
   cloud:
+    inetutils:
+      preferred-networks:
+        - '^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.)'
     gateway:
       server:
         webflux:
@@ -12,7 +15,7 @@ spring:
             - id: inventory-service-route
               uri: lb://INVENTORY-SERVICE
               predicates:
-                - Path=/api/products/**
+                - Path=/api/products/**      # must match inventory-service's @RequestMapping
             - id: order-service-route
               uri: lb://ORDER-SERVICE
               predicates:
@@ -37,9 +40,9 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,gateway
+        include: health,info
   endpoint:
     health:
-      show-details: always
+      show-details: never
       probes:
         enabled: true

@@ -13,6 +13,10 @@ spring:
       ddl-auto: update
     open-in-view: false
     show-sql: true
+  cloud:
+    inetutils:
+      preferred-networks:
+        - '^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.)'
 
 eureka:
   client:
