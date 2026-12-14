@@ -90,7 +90,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [discovery-server, api-gateway, inventory-service, order-service]
+        service: [discovery-server-task-service-fr2tjivf, api-gateway, inventory-service, order-service]
     steps:
       - uses: actions/checkout@v7
 
