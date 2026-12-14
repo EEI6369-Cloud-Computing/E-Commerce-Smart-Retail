@@ -90,7 +90,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [discovery-server-task-service-fr2tjivf, api-gateway, inventory-service, order-service]
+        service: [discovery-server, api-gateway, inventory-service, order-service]
     steps:
       - uses: actions/checkout@v7
 
@@ -138,6 +138,6 @@ jobs:
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           task-definition: ${{ steps.render.outputs.task-definition }}
-          service: ${{ matrix.service }}
+          service: ${{ matrix.service == 'discovery-server' && 'discovery-server-task-service-fr2tjivf' || matrix.service }}
           cluster: luxe-retail-cluster
           wait-for-service-stability: true
