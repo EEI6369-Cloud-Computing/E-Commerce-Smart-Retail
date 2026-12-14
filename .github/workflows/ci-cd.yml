@@ -139,5 +139,5 @@ jobs:
         with:
           task-definition: ${{ steps.render.outputs.task-definition }}
           service: ${{ matrix.service }}
-          cluster: luxeretail-cluster
+          cluster: luxe-retail-cluster
           wait-for-service-stability: true
