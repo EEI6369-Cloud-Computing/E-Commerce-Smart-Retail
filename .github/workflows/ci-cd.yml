@@ -43,7 +43,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: maven
 
       - name: Build, test and coverage report
         working-directory: ${{ env.APP_DIR }}/${{ matrix.service }}
