@@ -1,129 +1,61 @@
-import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext";
-import {
-  Trash2,
-  Plus,
-  Minus,
-  ShoppingBag,
-  ArrowRight
-} from "lucide-react";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api, money } from '../api/client';
 
-function Cart() {
-  const {
-    cartItems,
-    removeFromCart,
-    updateQuantity,
-    cartTotal
-  } = useCart();
+export default function Cart() {
+  const [items, setItems] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState('');
 
-  if (cartItems.length === 0) {
-    return (
-      <main className="cart-page">
-        <div className="empty-cart">
-          <ShoppingBag size={65} />
-          <h1>Your cart is empty</h1>
-          <p>You haven't added any products to your cart yet.</p>
-          <Link to="/products" className="primary-btn">
-            Continue Shopping <ArrowRight size={18} />
-          </Link>
-        </div>
-      </main>
-    );
-  }
+  useEffect(() => {
+    api.cart().then(setItems).catch((e) => setError(e.message)).finally(() => setLoaded(true));
+  }, []);
+
+  const run = async (action) => {
+    setError('');
+    try { setItems(await action()); } catch (e) { setError(e.message); }
+  };
+
+  const total = items.reduce((sum, i) => sum + Number(i.unitPrice) * i.quantity, 0);
+
+  if (!loaded) return <p className="muted">Loading...</p>;
 
   return (
-    <main className="cart-page">
-      <div className="cart-heading">
-        <span className="eyebrow">YOUR SHOPPING BAG</span>
-        <h1>Shopping Cart</h1>
-        <p>{cartItems.length} different product(s) in your cart</p>
-      </div>
-
-      <div className="cart-layout">
-        <section className="cart-items">
-          {cartItems.map((item) => (
-            <article className="cart-item" key={item.id}>
-              <img src={item.image} alt={item.name} />
-
-              <div className="cart-item-details">
-                <span>{item.description}</span>
-                <h3>{item.name}</h3>
-                <strong>
-                  Rs. {item.price.toLocaleString()}
-                </strong>
-
-                <div className="quantity-control">
-                  <button
-                    onClick={() =>
-                      updateQuantity(item.id, item.quantity - 1)
-                    }
-                    disabled={item.quantity === 1}
-                    aria-label="Decrease quantity"
-                  >
-                    <Minus size={15} />
-                  </button>
-
-                  <span>{item.quantity}</span>
-
-                  <button
-                    onClick={() =>
-                      updateQuantity(item.id, item.quantity + 1)
-                    }
-                    disabled={item.quantity >= item.stockQuantity}
-                    aria-label="Increase quantity"
-                  >
-                    <Plus size={15} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="cart-item-right">
-                <strong>
-                  Rs. {(item.price * item.quantity).toLocaleString()}
-                </strong>
-
-                <button
-                  className="remove-btn"
-                  onClick={() => removeFromCart(item.id)}
-                  aria-label={`Remove ${item.name}`}
-                >
-                  <Trash2 size={18} />
-                  Remove
-                </button>
-              </div>
-            </article>
-          ))}
-        </section>
-
-        <aside className="cart-summary">
-          <h2>Order Summary</h2>
-
-          <div className="summary-row">
-            <span>Subtotal</span>
-            <strong>Rs. {cartTotal.toLocaleString()}</strong>
+    <section>
+      <h1>Your cart</h1>
+      {error && <p className="error" role="alert">{error}</p>}
+      {items.length === 0 ? (
+        <p className="muted">Your cart is empty. <Link to="/">Browse the collection</Link></p>
+      ) : (
+        <>
+          <table className="table">
+            <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th /></tr></thead>
+            <tbody>
+              {items.map((i) => (
+                <tr key={i.id}>
+                  <td>{i.productName}<br /><span className="muted small">{i.sku}</span></td>
+                  <td>{money(i.unitPrice)}</td>
+                  <td>
+                    <div className="row tight">
+                      <button className="btn ghost small" disabled={i.quantity <= 1}
+                              onClick={() => run(() => api.setCartQuantity(i.productId, i.quantity - 1))}>-</button>
+                      <span>{i.quantity}</span>
+                      <button className="btn ghost small"
+                              onClick={() => run(() => api.setCartQuantity(i.productId, i.quantity + 1))}>+</button>
+                    </div>
+                  </td>
+                  <td>{money(Number(i.unitPrice) * i.quantity)}</td>
+                  <td><button className="linkish danger" onClick={() => run(() => api.removeFromCart(i.productId))}>Remove</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="summary">
+            <span>Total</span><strong className="price">{money(total)}</strong>
+            <Link to="/checkout" className="btn">Go to checkout</Link>
           </div>
-
-          <div className="summary-row">
-            <span>Delivery</span>
-            <strong>Not supported by current API</strong>
-          </div>
-
-          <div className="summary-total">
-            <span>Total</span>
-            <strong>Rs. {cartTotal.toLocaleString()}</strong>
-          </div>
-
-          <Link to="/checkout" className="checkout-btn">
-            Proceed to Checkout <ArrowRight size={18} />
-          </Link>
-
-          <Link to="/products" className="continue-shopping">
-            Continue Shopping
-          </Link>
-        </aside>
-      </div>
-    </main>
+        </>
+      )}
+    </section>
   );
 }
-
-export default Cart;

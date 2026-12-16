@@ -12,14 +12,18 @@ spring:
       server:
         webflux:
           routes:
+            - id: auth-service-route
+              uri: lb://AUTH-SERVICE
+              predicates:
+                - Path=/api/auth/**,/api/users/**,/api/profile/**
             - id: inventory-service-route
               uri: lb://INVENTORY-SERVICE
               predicates:
-                - Path=/api/products/**      # must match inventory-service's @RequestMapping
+                - Path=/api/products/**,/api/categories/**
             - id: order-service-route
               uri: lb://ORDER-SERVICE
               predicates:
-                - Path=/api/orders/**
+                - Path=/api/orders/**,/api/cart/**
           globalcors:
             cors-configurations:
               '[/**]':
@@ -29,6 +33,9 @@ spring:
                   - "https://dgkloz0nds8tj.cloudfront.net"
                 allowedMethods: "*"
                 allowedHeaders: "*"
+
+jwt:
+  secret: ${JWT_SECRET}
 
 eureka:
   client:

@@ -19,6 +19,11 @@ public class Product {
     @NotBlank
     private String name;
 
+    // Unique stock keeping unit. Column stays nullable so old rows (created before SKU existed) still load.
+    @NotBlank
+    @Column(unique = true)
+    private String sku;
+
     private String description;
 
     @NotNull
@@ -29,4 +34,10 @@ public class Product {
     @NotNull
     @Min(0)
     private Integer stockQuantity;
+
+    // Shown as "low stock" when stockQuantity is at or below this number (empty means 5)
+    @Min(0)
+    private Integer lowStockThreshold;
+
+    private Long categoryId;
 }
