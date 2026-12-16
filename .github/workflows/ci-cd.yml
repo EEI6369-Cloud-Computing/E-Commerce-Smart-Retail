@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [discovery-server, api-gateway, inventory-service, order-service]
+        service: [discovery-server, api-gateway, auth-service, inventory-service, order-service]
     # Temporary database so that Spring Boot tests can start
     services:
       postgres:
@@ -51,6 +51,9 @@ jobs:
           DB_URL: jdbc:postgresql://localhost:5432/testdb
           DB_USERNAME: postgres
           DB_PASSWORD: postgres
+          # throw-away values, only so the tests can start (never used in real deployments)
+          JWT_SECRET: ci-only-test-secret-at-least-32-characters-long
+          INTERNAL_API_KEY: ci-only-internal-key
         run: >
           mvn -B
           org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent
@@ -90,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [discovery-server, api-gateway, inventory-service, order-service]
+        service: [discovery-server, api-gateway, auth-service, inventory-service, order-service]
     steps:
       - uses: actions/checkout@v7
 
