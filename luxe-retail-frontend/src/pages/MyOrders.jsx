@@ -1,2 +1,46 @@
-import {useCart} from '../context/CartContext';
-export default function MyOrders(){const {orders,orderError,refreshOrders}=useCart();return <main className="orders-page"><div className="orders-heading"><h1>Order History</h1><p>All store orders (no customer accounts in the backend).</p><button onClick={refreshOrders}>Refresh orders</button></div>{orderError&&<p role="alert">{orderError}</p>}<div className="orders-list">{orders.map(o=><article className="order-card" key={o.id}><div className="order-card-header"><h3>#{o.id}</h3><span className="order-status">{o.status}</span></div><p>{o.createdAt}</p><p>{o.productName} × {o.quantity}</p><div className="order-total">Rs. {Number(o.totalPrice).toLocaleString()}</div></article>)}</div>{!orders.length&&!orderError&&<p>No orders available.</p>}</main>;}
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api, money } from '../api/client';
+
+export const StatusBadge = ({ status }) => <span className={`badge ${String(status).toLowerCase()}`}>{status}</span>;
+
+export default function MyOrders() {
+  const [orders, setOrders] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.myOrders().then(setOrders).catch((e) => setError(e.message)).finally(() => setLoaded(true));
+  }, []);
+
+  if (!loaded) return <p className="muted">Loading...</p>;
+
+  return (
+    <section>
+      <h1>My orders</h1>
+      {error && <p className="error" role="alert">{error}</p>}
+      {!error && orders.length === 0 && <p className="muted">No orders yet. <Link to="/">Start shopping</Link></p>}
+      {orders.map((o) => (
+        <article key={o.id} className="order">
+          <div className="split">
+            <strong>Order #{o.id}</strong>
+            <StatusBadge status={o.status} />
+          </div>
+          <p className="muted small">{new Date(o.createdAt).toLocaleString()} - delivering to {o.shippingAddress}</p>
+          <table className="table compact">
+            <tbody>
+              {o.items.map((i) => (
+                <tr key={i.id}>
+                  <td>{i.productName} <span className="muted small">{i.sku}</span></td>
+                  <td>{i.quantity} x {money(i.unitPrice)}</td>
+                  <td className="right">{money(i.lineTotal)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="right"><strong>Total {money(o.totalPrice)}</strong></p>
+        </article>
+      ))}
+    </section>
+  );
+}

@@ -1,78 +1,72 @@
-import { ShoppingCart } from "lucide-react";
-import { useCart } from "../context/CartContext";
-import { useProducts } from "../context/ProductContext";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { api, money } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
-function Products() {
-  const { addToCart } = useCart();
-  const { products, error, loading, refreshProducts } = useProducts();
+export default function Products() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
-  const [message, setMessage] = useState("");
+  useEffect(() => {
+    Promise.all([api.products(), api.categories()])
+      .then(([p, c]) => { setProducts(p); setCategories(c); })
+      .catch((e) => setError(e.message));
+  }, []);
 
-  const handleAddToCart = (product) => {
-    if (!addToCart(product)) return;
-    setMessage(`${product.name} added to cart!`);
+  const visible = useMemo(() => products.filter((p) =>
+    p.stockQuantity > 0
+    && (!category || String(p.categoryId) === category)
+    && p.name.toLowerCase().includes(search.toLowerCase())), [products, search, category]);
+
+  const add = async (p) => {
+    if (!user) return navigate('/login');
+    setError(''); setMessage('');
+    try {
+      await api.addToCart(p.id, 1);
+      setMessage(`${p.name} was added to your cart.`);
+    } catch (e) {
+      setError(e.message);
+    }
   };
 
   return (
-    <main className="products-page">
-      <section className="products-page-heading">
-        <div>
-          <span className="eyebrow">EXPLORE OUR COLLECTION</span>
-          <h1>All Products</h1>
-          <p>Discover quality technology for your everyday life.</p>
+    <section>
+      <div className="page-head">
+        <h1>The collection</h1>
+        <div className="filters">
+          <input placeholder="Search products" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">All categories</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
         </div>
-      </section>
+      </div>
 
-      <section className="products-page-content">
-        <div className="products-toolbar">
-          <span>{products.length} Products</span>
-          <button className="filter-btn" onClick={refreshProducts}>Refresh Products</button>
-        </div>
+      {message && <p className="notice" role="status">{message} <Link to="/cart">View cart</Link></p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {!error && visible.length === 0 && <p className="muted">No products match your search.</p>}
 
-        {message && (
-          <p className="cart-message">
-            ✓ {message}
-          </p>
-        )}
-
-        {error && <p role="alert">{error}</p>}{loading && <p>Loading products…</p>}
-        <div className="product-grid">
-          {products.map((product) => (
-            <article className="product-card" key={product.id}>
-              <div className="product-image">
-                <img src={product.image} alt={product.name} />
-              </div>
-
-              <div className="product-info">
-                <span className="product-category">
-                  {product.description}
-                </span>
-
-                <h3>{product.name}</h3><p>Stock: {product.stockQuantity}</p>
-
-                <div className="product-prices">
-                  <strong>
-                    Rs. {product.price.toLocaleString()}
-                  </strong>
-
-                </div>
-
-                <button
-                  className="add-cart-btn"
-                  disabled={!product.stockQuantity}
-                  onClick={() => handleAddToCart(product)}
-                >
-                  <ShoppingCart size={16} />
-                  Add to Cart
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    </main>
+      <div className="grid">
+        {visible.map((p) => (
+          <article key={p.id} className="product">
+            <Link to={`/products/${p.id}`} className="product-name">{p.name}</Link>
+            <p className="muted small">{p.description || 'No description yet.'}</p>
+            <div className="product-foot">
+              <strong>{money(p.price)}</strong>
+              <span className={p.stockQuantity <= (p.lowStockThreshold ?? 5) ? 'warn small' : 'muted small'}>
+                {p.stockQuantity <= (p.lowStockThreshold ?? 5) ? `Only ${p.stockQuantity} left` : 'In stock'}
+              </span>
+            </div>
+            <button className="btn small" onClick={() => add(p)}>Add to cart</button>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
-
-export default Products;

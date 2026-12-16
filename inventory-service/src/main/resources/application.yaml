@@ -18,6 +18,12 @@ spring:
       preferred-networks:
         - '^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.)'
 
+jwt:
+  secret: ${JWT_SECRET}
+
+internal:
+  api-key: ${INTERNAL_API_KEY}
+
 eureka:
   client:
     service-url:
