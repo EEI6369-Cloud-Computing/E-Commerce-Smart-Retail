@@ -1,5 +1,6 @@
 package com.smart_retail.inventory_service.service;
 
+import com.smart_retail.inventory_service.dto.Dtos.CategoryRequest;
 import com.smart_retail.inventory_service.exception.ResourceNotFoundException;
 import com.smart_retail.inventory_service.model.Category;
 import com.smart_retail.inventory_service.repository.CategoryRepository;
@@ -26,18 +27,22 @@ public class CategoryService {
     }
 
     @Transactional
-    public Category create(Category c) {
-        c.setId(null);
-        checkName(c, null);
+    public Category create(CategoryRequest r) {
+        String name = r.name().trim();
+        checkName(name, null);
+        Category c = new Category();          // always a brand new row, the id is set by the database
+        c.setName(name);
+        c.setDescription(r.description());
         return repository.save(c);
     }
 
     @Transactional
-    public Category update(Long id, Category updated) {
+    public Category update(Long id, CategoryRequest r) {
         Category c = find(id);
-        checkName(updated, id);
-        c.setName(updated.getName());
-        c.setDescription(updated.getDescription());
+        String name = r.name().trim();
+        checkName(name, id);
+        c.setName(name);
+        c.setDescription(r.description());
         return repository.save(c);
     }
 
@@ -55,10 +60,10 @@ public class CategoryService {
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + id));
     }
 
-    private void checkName(Category c, Long ownId) {
-        repository.findByName(c.getName()).ifPresent(other -> {
+    private void checkName(String name, Long ownId) {
+        repository.findByName(name).ifPresent(other -> {
             if (!other.getId().equals(ownId)) {
-                throw new IllegalArgumentException("Category already exists: " + c.getName());
+                throw new IllegalArgumentException("Category already exists: " + name);
             }
         });
     }
