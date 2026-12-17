@@ -54,10 +54,7 @@ jobs:
           JWT_SECRET: ci-only-test-secret-at-least-32-characters-long
           INTERNAL_API_KEY: ci-only-internal-key
         run: >
-          mvn -B
-          org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent
-          verify
-          org.jacoco:jacoco-maven-plugin:0.8.13:report
+          mvn -B clean verify
 
       - name: SonarQube Cloud quality gate
         if: github.actor != 'dependabot[bot]'
@@ -69,6 +66,7 @@ jobs:
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=${{ vars.SONAR_ORG }}
           -Dsonar.projectKey=${{ vars.SONAR_ORG }}_${{ matrix.service }}
+          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
           -Dsonar.qualitygate.wait=true
 
       - name: OWASP dependency check
