@@ -1,5 +1,6 @@
 package com.smart_retail.inventory_service.service;
 
+import com.smart_retail.inventory_service.dto.Dtos.ProductRequest;
 import com.smart_retail.inventory_service.exception.ResourceNotFoundException;
 import com.smart_retail.inventory_service.model.Product;
 import com.smart_retail.inventory_service.repository.CategoryRepository;
@@ -37,25 +38,41 @@ public class ProductService {
     }
 
     @Transactional
-    public Product create(Product product) {
-        product.setId(null);   // a new product must never overwrite an existing one
-        checkRules(product, null);
-        if (product.getLowStockThreshold() == null) product.setLowStockThreshold(5);
-        return repository.save(product);
+    public Product create(ProductRequest r) {
+        checkRules(r, null);
+        Product p = new Product();            // always a brand new row
+        apply(p, r);
+        return repository.save(p);
     }
 
     @Transactional
-    public Product update(Long id, Product updated) {
+    public Product update(Long id, ProductRequest r) {
         Product p = getById(id);
-        checkRules(updated, id);
-        p.setName(updated.getName());
-        p.setSku(updated.getSku());
-        p.setDescription(updated.getDescription());
-        p.setPrice(updated.getPrice());
-        p.setStockQuantity(updated.getStockQuantity());
-        p.setLowStockThreshold(updated.getLowStockThreshold() == null ? 5 : updated.getLowStockThreshold());
-        p.setCategoryId(updated.getCategoryId());
+        checkRules(r, id);
+        apply(p, r);
         return repository.save(p);
+    }
+
+    // Only these fields can ever come from the client. The id is never touched.
+    private void apply(Product p, ProductRequest r) {
+        p.setName(r.name());
+        p.setSku(r.sku());
+        p.setDescription(r.description());
+        p.setPrice(r.price());
+        p.setStockQuantity(r.stockQuantity());
+        p.setLowStockThreshold(r.lowStockThreshold() == null ? 5 : r.lowStockThreshold());
+        p.setCategoryId(r.categoryId());
+    }
+
+    private void checkRules(ProductRequest r, Long ownId) {
+        repository.findBySku(r.sku()).ifPresent(other -> {
+            if (!other.getId().equals(ownId)) {
+                throw new IllegalArgumentException("SKU already exists: " + r.sku());
+            }
+        });
+        if (r.categoryId() != null && !categories.existsById(r.categoryId())) {
+            throw new IllegalArgumentException("Category not found: " + r.categoryId());
+        }
     }
 
     @Transactional
@@ -69,16 +86,5 @@ public class ProductService {
     @Transactional
     public void delete(Long id) {
         repository.delete(getById(id));
-    }
-
-    private void checkRules(Product p, Long ownId) {
-        repository.findBySku(p.getSku()).ifPresent(other -> {
-            if (!other.getId().equals(ownId)) {
-                throw new IllegalArgumentException("SKU already exists: " + p.getSku());
-            }
-        });
-        if (p.getCategoryId() != null && !categories.existsById(p.getCategoryId())) {
-            throw new IllegalArgumentException("Category not found: " + p.getCategoryId());
-        }
     }
 }

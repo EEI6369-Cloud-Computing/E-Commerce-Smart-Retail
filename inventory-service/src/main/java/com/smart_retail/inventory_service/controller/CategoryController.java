@@ -1,5 +1,6 @@
 package com.smart_retail.inventory_service.controller;
 
+import com.smart_retail.inventory_service.dto.Dtos.CategoryRequest;
 import com.smart_retail.inventory_service.model.Category;
 import com.smart_retail.inventory_service.security.JwtService;
 import com.smart_retail.inventory_service.service.CategoryService;
@@ -29,15 +30,16 @@ public class CategoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Category create(HttpServletRequest request, @Valid @RequestBody Category category) {
+    public Category create(HttpServletRequest request, @Valid @RequestBody CategoryRequest body) {
         jwt.requireAdmin(request);
-        return service.create(category);
+        return service.create(body);
     }
 
     @PutMapping("/{id}")
-    public Category update(HttpServletRequest request, @PathVariable Long id, @Valid @RequestBody Category category) {
+    public Category update(HttpServletRequest request, @PathVariable Long id,
+                           @Valid @RequestBody CategoryRequest body) {
         jwt.requireAdmin(request);
-        return service.update(id, category);
+        return service.update(id, body);
     }
 
     @DeleteMapping("/{id}")

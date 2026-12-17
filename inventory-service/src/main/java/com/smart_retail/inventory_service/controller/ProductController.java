@@ -1,5 +1,6 @@
 package com.smart_retail.inventory_service.controller;
 
+import com.smart_retail.inventory_service.dto.Dtos.ProductRequest;
 import com.smart_retail.inventory_service.dto.Dtos.StockRequest;
 import com.smart_retail.inventory_service.model.Product;
 import com.smart_retail.inventory_service.security.JwtService;
@@ -45,15 +46,16 @@ public class ProductController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Product create(HttpServletRequest request, @Valid @RequestBody Product product) {
+    public Product create(HttpServletRequest request, @Valid @RequestBody ProductRequest body) {
         jwt.requireAdmin(request);
-        return service.create(product);
+        return service.create(body);
     }
-
+    
     @PutMapping("/{id}")
-    public Product update(HttpServletRequest request, @PathVariable Long id, @Valid @RequestBody Product product) {
+    public Product update(HttpServletRequest request, @PathVariable Long id,
+                        @Valid @RequestBody ProductRequest body) {
         jwt.requireAdmin(request);
-        return service.update(id, product);
+        return service.update(id, body);
     }
 
     @PutMapping("/{id}/stock")
