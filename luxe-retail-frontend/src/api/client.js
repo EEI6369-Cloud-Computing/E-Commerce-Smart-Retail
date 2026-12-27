@@ -2,7 +2,6 @@
 // IMPORTANT: if your old src/api file used a different base URL (for example '' with an nginx proxy,
 // or your AWS load balancer address), put that same value here.
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
-
 export const money = (n) => `$${Number(n ?? 0).toFixed(2)}`;   // change the currency symbol here
 
 async function request(path, { method = 'GET', body } = {}) {
