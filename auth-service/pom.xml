@@ -19,6 +19,7 @@
     <properties>
         <java.version>17</java.version>
         <spring-cloud.version>2025.1.5</spring-cloud.version>
+        <tomcat.version>11.0.29</tomcat.version>
         <jjwt.version>0.12.6</jjwt.version>
     </properties>
 
